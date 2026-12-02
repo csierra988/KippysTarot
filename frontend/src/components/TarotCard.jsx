@@ -4,11 +4,11 @@ import ReactCardFlip from 'react-card-flip';
 import styled from 'styled-components';
 import cardBackImage from '/images/card-images/back.jpg';
 
-const Wrapper = styled.div`
-    flex-shrink: 0;
-    width: 260px;
-    height: 410px;
-`;
+// const Wrapper = styled.div`
+//     flex-shrink: 0;
+//     width: 260px;
+//     height: 410px;
+// `;
 
 const BackCard = styled.div`
     width: 200px;
@@ -35,12 +35,12 @@ const FrontImage = styled.img`
 `;
 
 //parent block for front/back of card
-const CardBlock = styled.div`
-    display: grid;
-    width: 220px;
-    height: 380px;
-    margin: 0;
-`;
+// const CardBlock = styled.div`
+//     display: grid;
+//     width: 220px;
+//     height: 380px;
+//     margin: 0;
+// `;
 
 const FrontCard = styled.div`
     display: inline-block;
@@ -121,18 +121,19 @@ function TarotCard({ cardData }) {
     const meaning = cardData?.reversed ? cardData?.reversedMeaning : cardData?.meaning;
 
     return (
-        <Wrapper>
+        <>
+        <div className="shrink-0 w-[260px] h-[410px]">
             <ReactCardFlip flipDirection='horizontal' isFlipped={isFlipped}>
-                <CardBlock>
-                    <BackCard onClick={flipCard}>
+                <div className="grid w-[220px] h-[380px] m-0">
+                    <div onClick={flipCard} className="w-[200px] h-[350px] border border-solid border-black rounded-card my-[20px] mx-auto overflow-hidden">
                         {/* this is going to be the same for every card */}
                         <BackImage src={cardBackImage} />
-                    </BackCard>
-                </CardBlock>
+                    </div>
+                </div>
 
-                <FrontCard>
+                <div className="inline-block p-[16px] rounded-[25px] transition-transform duration-1000 ease-[ease] hover:scale-115 hover:transition-all hover:bg-[radial-gradient(circle,rgba(63,94,251,0.25)_0%,rgba(252,70,107,0.25)_100%)] hover:blur-[0px] hover:shadow-[0_0_30px_rgba(63,94,251,0.4),0_0_60px_rgba(252,70,107,0.3),0_0_90px_rgba(63,94,251,0.2)]">
                     
-                    <CardBlock>
+                    <div className="grid w-[220px] h-[380px] m-0">
 
                         <CardData>
                             {meaning} 
@@ -142,12 +143,13 @@ function TarotCard({ cardData }) {
                             <FrontImage src={cardData?.image} style={{transform: cardData?.reversed ? 'rotate(180deg)' : 'none'}} />
                         </Card>
 
-                    </CardBlock>
+                    </div>
                     
-                </FrontCard>
+                </div>
 
             </ReactCardFlip>
-        </Wrapper>
+        </div>
+        </>
     );
 }
 
