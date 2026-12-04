@@ -2,153 +2,9 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import { threeRandomCards } from '../utils/Helpers';
 import { saveReading } from '../api';
 import TarotCard from './TarotCard';
-import styled from 'styled-components';
 import { useAuth } from '../hooks/useAuth';
-
-const Content = styled.div`
-    display: flex;
-    width: 100%;
-    gap: 20px;
-    margin-top: 60px;
-
-    @media (max-width: 888px) {
-        flex-direction: column;
-        align-items: center;
-    }
-`;
-
-const KippyBlock = styled.div`
-    display: flex;
-    flex: 1;
-    justify-content: center;
-    background: black;
-    height: 550px;
-    max-height: 550px;
-
-    @media (max-width: 888px) {
-        order: -1;
-        width: 550px;
-        height: 200px;
-        padding-top: 40px;
-        padding-bottom: 40px;
-    }
-`;
-
-const ReadingBlock = styled.div`
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 45px;
-    padding: 40px;
-`;
-
-const Text = styled.div`
-    text-align: center;
-    align-items: center;
-    background-color: rgba(255, 255, 255, 0.65);
-    border-radius: 12px;
-    width: 550px;
-    height: 60px;
-    padding: 10px;
-    color: black;
-    font-weight: 420;
-`;
-
-const CardContainer = styled.div`
-    flex: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 50px;
-    padding: 10px;
-`;
-
-const Row = styled.div`
-    display: flex;
-    gap: 32px;
-    justify-content: center;
-    flex-wrap: wrap;
-`;
-
-const Button = styled.button`
-    font-size: 1em;
-    outline: none;
-    border: 2px solid transparent;
-    height: 55px;
-    width: 200px;
-    margin-left: 20px;
-    box-shadow: 0 8px 24px hsla(0, 0%, 0%, .15);
-    background-color: rgba(255, 255, 255, 0.75);
-    color: black;
-
-    &:hover {
-        border: 2px solid rgba(104, 20, 138, 0.66); 
-        color: rgba(104, 20, 138, 0.66);
-    }
-
-    &:focus {
-        border: 2px solid rgba(104, 20, 138, 0.66); 
-        outline: none; 
-    }
-`;
-
-const ButtonBlock = styled.div`
-    display: flex;
-    position: relative;
-    justify-content: center;
-    margin: 20px auto; 
-`;
-
-const ButtonPlacement = styled.div`
-    padding: 10px;
-`;
-
-const SavePrompt = styled.dialog`
-    color: black;
-    background-color: white;
-    outline: none;
-    border: 2px solid transparent;
-    border-radius: 12px;
-    text-align: center;
-    padding: 30px;
-    position: fixed;
-    width: 440px;
-    max-width: calc(100vw - 2rem);
-    margin: 0;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-
-    &::backdrop {
-        background: rgba(0, 0, 0, 0.2);
-    }
-`;
-
-const CenteredPrompts = styled.div`
-`;
-
-const UserInput = styled.input`
-    height: 30px;
-    width: 400px;
-    margin: 10px;
-   // padding: 4px;
-    background-color: white;
-    caret-color: black;
-    color: black;
-    outline: none;
-    border: 2px solid rgba(104, 20, 138, 0.66);
-    border-radius: 8px;
-
-    &:focus {
-        border: 2px solid rgba(104, 20, 138, 0.66); 
-        outline: none; 
-    }
-
-    &&::placeholder {
-        font-family: "Pixelify Sans", sans-serif;
-    }
-`;
+import Button from './ui/Button';
+import TextInput from './ui/TextInput';
 
 function Reading() {
     const { user, isLoading} = useAuth();
@@ -195,56 +51,62 @@ function Reading() {
 
     return (
         <>
-        <SavePrompt ref={dialogRef}>
+        {/* SavePrompt */}
+        <dialog ref={dialogRef} className="text-black bg-white outline-none border-2 border-solid border-transparent rounded-panel text-center p-[30px] fixed w-[440px] max-w-[calc(100vw-2rem)] m-0 top-[50%] left-[50%] translate-[-50%] backdrop:bg-[rgba(0,0,0,0.2)]">
             { user ? (
-                <CenteredPrompts> 
+                <div> 
                     Enter the title for your reading.
                     <form onSubmit={savingReading}>
-                        <UserInput type="text" placeholder="title" value={title} onChange={changeTitle}/>
-                        <Button type="submit">
+                        <TextInput type="text" placeholder="title" value={title} onChange={changeTitle} variant="accent"/>
+                        <Button type="submit" className="text-[1em] h-[55px] w-[200px] ml-[20px]">
                             Save
                         </Button>
                     </form>
-                </CenteredPrompts>
+                </div>
             ) : (
-                    <CenteredPrompts> 
+                    <div> 
                         <p> Log in to save a reading.</p>
-                        <Button onClick={() => dialogRef.current?.close()}>ok</Button>
-                    </CenteredPrompts>
+                        <Button onClick={() => dialogRef.current?.close()} className="text-[1em] h-[55px] w-[200px] ml-[20px]">ok</Button>
+                    </div>
                 )
             }
-        </SavePrompt>
-
-        <ReadingBlock>
-
-            <Content>
-                <KippyBlock>
+        </dialog>
+        
+        {/* ReadingBlock */}
+        <div className="flex flex-col items-center gap-[45px] p-[40px]">
+            {/* Content */}
+            <div className="flex w-full gap-[20px] mt-[60px] [@media(max-width:888px)]:flex-col [@media(max-width:888px)]:items-center">
+                {/* KippyBlock */}
+                <div className="flex flex-1 justify-center bg-black h-[550px] max-h-[550px] [@media(max-width:888px)]:order-[-1] [@media(max-width:888px)]:w-[550px] [@media(max-width:888px)]:h-[200px] [@media(max-width:888px)]:pt-[40px] [@media(max-width:888px)]:pb-[40px]">
                     <p>meow its me kippy</p>
-                </KippyBlock>
+                </div>
 
-                <CardContainer>
-                    <Text>
-                        <p>my third eye has opened to reveal your reading...meow</p> </Text>
-                    <Row>
+                {/* CardContainer */}
+                <div className="flex flex-2 flex-col items-center justify-center gap-[50px] p-[10px]">
+                    {/* Text */}
+                    <div className="text-center items-center bg-panel rounded-panel w-[550px] h-[60px] p-[10px] text-black font-[420]">
+                        <p>my third eye has opened to reveal your reading...meow</p> 
+                    </div>
+                    {/* Row */}
+                    <div className="flex gap-[32px] justify-center flex-wrap">
                     {cards.map((card) =>
                         <TarotCard key={`${cardValue} - ${card.number}`} cardData={card} />
                     )}
-                </Row>
-
-                 <ButtonBlock>
-
-                <ButtonPlacement>
+                    </div>
+                {/* ButtonBlock */}
+                <div className="flex relative justify-center my-[20px] mx-auto">
+                <div className="p-[10px]">
                         <div>
-                            <Button onClick={drawThreeCards}>Draw Again</Button>
-                            <Button onClick={() => dialogRef.current?.showModal()}>Save Reading</Button>
+                            <Button onClick={drawThreeCards} className="text-[1em] h-[55px] w-[200px] ml-[20px]">Draw Again</Button>
+                            <Button onClick={() => dialogRef.current?.showModal()} className="text-[1em] h-[55px] w-[200px] ml-[20px]">Save Reading</Button>
                         </div>
-                </ButtonPlacement>
-            </ButtonBlock>
+                </div>
+                </div>
 
-                </CardContainer>
+                </div>
 
-            </Content>
-        </ReadingBlock>
+            </div>
+        </div>
         </>
     );
 }
