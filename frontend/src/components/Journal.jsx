@@ -1,161 +1,161 @@
 //tarotjournal - individual saved reading 
 //displays cards and text box
 //use it to write and reflect on how the cards can apply to your situation
-import styled from 'styled-components';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { getReading, saveEntry } from '../api';
 import { TbArrowBackUp } from "react-icons/tb";
 import TarotCard from './TarotCard';
 import cardData from '../data/tarot-deck.json';
 import { useAuth } from '../hooks/useAuth';
+import Button from './ui/Button';
 
-const Wrapper = styled.div`
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    width: 100%;
-    overflow-x: hidden;
-`;
+// const Wrapper = styled.div`
+//     display: flex;
+//     flex-direction: column;
+//     justify-content: center;
+//     align-items: center;
+//     min-height: 100vh;
+//     width: 100%;
+//     overflow-x: hidden;
+// `;
 
-const Content = styled.div`
-    display: flex;
-    width: 100%;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 20px;
+// const Content = styled.div`
+//     display: flex;
+//     width: 100%;
+//     justify-content: center;
+//     align-items: flex-start;
+//     gap: 20px;
 
-    @media (max-width: 1250px) {
-        flex-direction: column;
-        align-items: center;
-    }
-`;
+//     @media (max-width: 1250px) {
+//         flex-direction: column;
+//         align-items: center;
+//     }
+// `;
 
-const EntryBlock = styled.div`
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    flex: 1; 
-    padding-right: 40px; 
-    min-width: 0; 
+// const EntryBlock = styled.div`
+//     display: flex;
+//     flex-direction: column;
+//     align-items: center;
+//     flex: 1; 
+//     padding-right: 40px; 
+//     min-width: 0; 
 
-   @media (max-width: 1250px) {
-    width: 100%;
-    flex: none;
-    padding: 0 20px;
-  }
-`;
+//    @media (max-width: 1250px) {
+//     width: 100%;
+//     flex: none;
+//     padding: 0 20px;
+//   }
+// `;
 
-const JournalTextArea = styled.textarea`
-    display: flex;
-    width: 100%;
-    max-width: 400px; 
-    height: 360px;
-    padding: 15px;
-    font-size: 16px;
-    outline: none;
-    border: 2px solid transparent;
-    border-radius: 8px;
-    box-sizing: border-box; 
-    margin: 20px 0;
-    box-shadow: 0 8px 24px hsla(0, 0%, 0%, .15);
-    font-family: "Pixelify Sans", sans-serif;
-    background-color: white;
-    color: black;
+// const JournalTextArea = styled.textarea`
+//     display: flex;
+//     width: 100%;
+//     max-width: 400px; 
+//     height: 360px;
+//     padding: 15px;
+//     font-size: 16px;
+//     outline: none;
+//     border: 2px solid transparent;
+//     border-radius: 8px;
+//     box-sizing: border-box; 
+//     margin: 20px 0;
+//     box-shadow: 0 8px 24px hsla(0, 0%, 0%, .15);
+//     font-family: "Pixelify Sans", sans-serif;
+//     background-color: white;
+//     color: black;
 
-    &&::placeholder {
-        font-family: "Pixelify Sans", sans-serif;
-    }
+//     &&::placeholder {
+//         font-family: "Pixelify Sans", sans-serif;
+//     }
 
-    &:focus {
-        border: 2px solid rgba(104, 20, 138, 0.66); 
-        outline: none; 
-    }
-`;
+//     &:focus {
+//         border: 2px solid rgba(104, 20, 138, 0.66); 
+//         outline: none; 
+//     }
+// `;
 
-const Cards = styled.div`
-    flex: 1;
-    display: flex;
-    gap: 20px;
-    margin: 40px;
-    min-height: 280px;
+// const Cards = styled.div`
+//     flex: 1;
+//     display: flex;
+//     gap: 20px;
+//     margin: 40px;
+//     min-height: 280px;
 
-    @media (max-width: 1250px) {
-        order: -1;
-    }
-`;
+//     @media (max-width: 1250px) {
+//         order: -1;
+//     }
+// `;
 
-const Title = styled.div`
-    justify-content: center;
-    text-align: center;
-    margin: 24px;
-    margin-top: 60px;
-    font-weight: 500;
-    font-size: 30px;
-    color: black;
+// const Title = styled.div`
+//     justify-content: center;
+//     text-align: center;
+//     margin: 24px;
+//     margin-top: 60px;
+//     font-weight: 500;
+//     font-size: 30px;
+//     color: black;
 
-    align-items: center;
-    background-color: white;
-    background-color: rgba(255, 255, 255, 0.65);
-    border-radius: 12px;
-    padding: 20px;
-    width:600px;
+//     align-items: center;
+//     background-color: white;
+//     background-color: rgba(255, 255, 255, 0.65);
+//     border-radius: 12px;
+//     padding: 20px;
+//     width:600px;
 
-    text-shadow: 
-    -1px -1px 0 #ffffffff,  
-     1px -1px 0 #ffffffff,
-    -1px  1px 0 #ffffffff,
-     1px  1px 0 #ffffffff;
+//     text-shadow: 
+//     -1px -1px 0 #ffffffff,  
+//      1px -1px 0 #ffffffff,
+//     -1px  1px 0 #ffffffff,
+//      1px  1px 0 #ffffffff;
 
-     @media (max-width: 1250px) {
-        margin-top: 100px;
-  }
-`;
+//      @media (max-width: 1250px) {
+//         margin-top: 100px;
+//   }
+// `;
 
-const BackButtonText = styled.span`
-    font-size: 16px;
-    @media (max-width: 888px) {
-        display: none;
-    }
-`;
+// const BackButtonText = styled.span`
+//     font-size: 16px;
+//     @media (max-width: 888px) {
+//         display: none;
+//     }
+// `;
 
-const SaveButton = styled.div`
-    padding: 10px;
- `;
+// const SaveButton = styled.div`
+//     padding: 10px;
+//  `;
 
-const Button = styled.button`
-    font-size: 1em;
-    outline: none;
-    border: 2px solid transparent;
-    width: 150px;
-    margin-left: 20px;
-    box-shadow: 0 8px 24px hsla(0, 0%, 0%, .15);
-    color: black;
-    background-color: white;
+// const Button = styled.button`
+//     font-size: 1em;
+//     outline: none;
+//     border: 2px solid transparent;
+//     width: 150px;
+//     margin-left: 20px;
+//     box-shadow: 0 8px 24px hsla(0, 0%, 0%, .15);
+//     color: black;
+//     background-color: white;
     
-    &:hover {
-        border: 2px solid rgba(104, 20, 138, 0.66); 
-        color: rgba(104, 20, 138, 0.66);
-    }
+//     &:hover {
+//         border: 2px solid rgba(104, 20, 138, 0.66); 
+//         color: rgba(104, 20, 138, 0.66);
+//     }
 
-    &:focus {
-        border: 2px solid rgba(104, 20, 138, 0.66); 
-        outline: none; 
-    }
-`;
+//     &:focus {
+//         border: 2px solid rgba(104, 20, 138, 0.66); 
+//         outline: none; 
+//     }
+// `;
 
-const ButtonUnauth = styled.button`
-    align-self: center;
-    box-shadow: 0 8px 24px hsla(0, 0%, 0%, .15);
+// const ButtonUnauth = styled.button`
+//     align-self: center;
+//     box-shadow: 0 8px 24px hsla(0, 0%, 0%, .15);
 
-    &:hover {
-        outline: none;
-        border: none;
-        color: rgba(104, 20, 138, 0.66);
-    }
-`;
+//     &:hover {
+//         outline: none;
+//         border: none;
+//         color: rgba(104, 20, 138, 0.66);
+//     }
+// `;
 
 function Journal() {
     const { user, isLoading } = useAuth();
@@ -226,51 +226,55 @@ function Journal() {
 
     if (isLoading) {
         //waiting for authentication
-        return (<Wrapper>
+        return (<div className="flex flex-col justify-center items-center min-h-screen w-full overflow-x-hidden">
             <p>loading reading...</p>
-        </Wrapper>);
+        </div>);
     }
     //not logged in 
     if (!user) {
-        return (<Wrapper>
+        return (<div className="flex flex-col justify-center items-center min-h-screen w-full overflow-x-hidden">
             <p>you must be logged in to view this page</p>
-            <ButtonUnauth onClick={loginButton}>
-                <BackButtonText> log in here! </BackButtonText>
-            </ButtonUnauth>
-        </Wrapper>);
+            <button onClick={loginButton} className="self-center shadow-surface hover:outline-none hover:border-none hover:text-accent">
+                <span className="text-[16px]"> log in here! </span>
+            </button>
+        </div>);
     }
     if (error) {
         //trying to access an unauthorized reading entry
-        return (<Wrapper>
+        return (<div className="flex flex-col justify-center items-center min-h-screen w-full overflow-x-hidden">
             <p>unable to load reading.</p>
-            <ButtonUnauth onClick={backButton}>
+            <button onClick={backButton} className="self-center shadow-surface hover:outline-none hover:border-none hover:text-accent">
                 <TbArrowBackUp size={20} />
-                <BackButtonText> back to history </BackButtonText>
-            </ButtonUnauth>
-        </Wrapper>);
+                <span className="text-[16px] [@media(max-width:888px)]:hidden"> back to history </span>
+            </button>
+        </div>);
     }
 
     if (!reading || cards.length !== 3) {
-        return (<Wrapper>
+        return (<div className="flex flex-col justify-center items-center min-h-screen w-full overflow-x-hidden">
             <p>Loading...</p>
-        </Wrapper>);
+        </div>);
     }
 
     return (
-        <Wrapper>
+        <div className="flex flex-col justify-center items-center min-h-screen w-full overflow-x-hidden">
+            <button onClick={backButton} className="h-[50px] relative top-[60px] left-[10px] mr-auto flex justify-center bg-panel shadow-surface hover:outline-none hover:border-none hover:text-accent [@media(max-width:888px)]:top-[76px]">
+                <TbArrowBackUp size={20} />
+                <span className="text-[16px] [@media(max-width:888px)]:hidden">history</span>
+            </button>
 
-            <Title>{title}</Title>
+            <div className="justify-center text-center m-[24px] mt-[60px] font-[500] text-[30px] text-black items-center bg-panel rounded-panel p-[20px] w-[600px] [text-shadow:-1px_-1px_0_#fff,1px_-1px_0_#fff,-1px_1px_0_#fff,1px_1px_0_#fff] [@media(max-width:1250px)]:mt-[100px]">{title}</div>
 
-            <Content>
+            <div className="flex w-full justify-center items-start gap-[20px] [@media(max-width:1250px)]:flex-col [@media(max-width:1250px)]:items-center">
 
-                <Cards>
+                <div className="flex-1 flex gap-[20px] m-[40px] min-h-[280px] [@media(max-width:1250px)]:-order-1">
                     {cards.map((card, index) => (
                         <TarotCard key={index} cardData={card} />
                     ))}
-                </Cards>
+                </div>
 
-                <EntryBlock>
-                    <JournalTextArea
+                <div className="flex flex-col items-center flex-1 pr-[40px] min-w-0 [@media(max-width:1250px)]:w-full [@media(max-width:1250px)]:flex-none [@media(max-width:1250px)]:py-0 [@media(max-width:1250px)]:px-[20px]">
+                    <textarea
                         value ={entry}
                         onChange ={(e) => setEntry(e.target.value)}
                         placeholder={
@@ -278,16 +282,17 @@ function Journal() {
                                 ? `This is your tarot journal. Use this to write out your thoughts. For example: How does ${cards[0].name}, ${cards[1].name}, and ${cards[2].name} apply to you and your situation?`
                                 : "Loading reading entry..."
                         }
+                        className="flex w-full max-w-[400px] h-[360px] p-[15px] text-[16px] outline-none border-2 border-solid border-transparent rounded-control box-border my-[20px] mx-0 shadow-surface font-pixel bg-white text-black placeholder:font-pixel focus:border-accent focus:outline-none"
                     />
-                    <SaveButton>
-                        <Button onClick={savingEntry}>Save Entry</Button>
-                    </SaveButton>
+                    <div className="p-[10px]">
+                        <Button onClick={savingEntry} className="text-[1em] w-[150px] ml-[20px]">Save Entry</Button>
+                    </div>
 
-                </EntryBlock>
+                </div>
 
-            </Content>
+            </div>
 
-        </Wrapper>
+        </div>
     );
 }
 
