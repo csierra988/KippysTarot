@@ -34,7 +34,6 @@ function SignUp () {
         event.preventDefault();
         try {
             await signUp(name, email, password);
-            console.log('user registered successfully in both firebase and database');
             //taking user to home page
             navigate('/');
         } catch (err) {
@@ -50,7 +49,7 @@ function SignUp () {
 
     return (
         <form onSubmit={signingUp} className="flex flex-col justify-center items-center min-h-screen w-screen">
-            <p style={{ color: "black" }}>Sign Up Page</p>
+            <p className="text-black">Sign Up Page</p>
             {errorMessage && (
                 <p className="text-error">{errorMessage}</p>
             )}

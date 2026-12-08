@@ -17,8 +17,8 @@ function Header() {
     const { user, isLoading } = useAuth();
 
     const loggingOut = () => {
-            logout();  
-            dialogRef.current?.close();
+        logout();
+        dialogRef.current?.close();
     };
 
     return (
@@ -43,12 +43,11 @@ function Header() {
             </div>
 
             {/* Overlay */}
-            <div onClick={toggleMenu} className={`fixed inset-0 bg-[rgba(0,0,0,0.4)] z-150 ${isOpen ? 'block' : 'hidden'}`}/>
-            
+            <div onClick={toggleMenu} className={`fixed inset-0 bg-[rgba(0,0,0,0.4)] z-150 ${isOpen ? 'block' : 'hidden'}`} />
+
             {/* Menu */}
             <div className={`fixed bg-drawer shadow-surface top-0 ${isOpen ? 'left-0' : 'left-[-500px]'} w-[200px] h-full transition-[left] duration-[0.3s] ease-[ease] z-200 pt-[80px] px-[20px] pb-[20px] [@media(max-width:300px)]:w-[220px]`}>
                 <Link to="/" onClick={() => setOpen(false)} className="block text-panel px-[20px] py-[15px] mb-[10px] rounded-control text-[1.1em] transition-[background] duration-[0.2s] cursor-pointer hover:bg-none hover:text-accent ease-[ease]"> Home</Link>
-                {/* <NavLink to="/Reading" onClick={toggleMenu}> Three Card Reading</NavLink> */}
                 <Link to="/History" onClick={() => setOpen(false)} className="block text-panel px-[20px] py-[15px] mb-[10px] rounded-control text-[1.1em] transition-[background] duration-[0.2s] cursor-pointer hover:bg-none hover:text-accent ease-[ease]"> History</Link>
                 <Link to="/Profile" onClick={() => setOpen(false)} className="block text-panel px-[20px] py-[15px] mb-[10px] rounded-control text-[1.1em] transition-[background] duration-[0.2s] cursor-pointer hover:bg-none hover:text-accent ease-[ease]">Profile</Link>
 
@@ -56,7 +55,7 @@ function Header() {
                 and vice versa */}
                 <div className="relative mt-[300px]">
                     {user ? (
-                        <button type="button" onClick={() => {setOpen(false); dialogRef.current?.showModal();}} className="block bg-transparent border-0 shadow-none px-[20px] py-[15px] mb-[10px] rounded-control text-[1.1em] text-panel transition-[background] duration-200 ease-[ease] hover:text-accent focus:border-none focus:outline-none">Logout</button>
+                        <button type="button" onClick={() => { setOpen(false); dialogRef.current?.showModal(); }} className="block bg-transparent border-0 shadow-none px-[20px] py-[15px] mb-[10px] rounded-control text-[1.1em] text-panel transition-[background] duration-200 ease-[ease] hover:text-accent focus:border-none focus:outline-none">Logout</button>
                     ) : (
                         <Link to="/Login" onClick={() => setOpen(false)} className="block text-panel px-[20px] py-[15px] mb-[10px] rounded-control text-[1.1em] transition-[background] duration-[0.2s] cursor-pointer hover:bg-none hover:text-accent ease-[ease]">Login</Link>
                     )}

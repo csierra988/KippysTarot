@@ -1,4 +1,4 @@
-//user can change name, email, password, or delete account
+//user can change name, email, or delete account
 import { useAuth } from '../hooks/useAuth';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -62,7 +62,6 @@ function Profile() {
     const saveChanges = async (event) => {
         event.preventDefault();
         try {
-            //   const password = prompt("please enter in your password to proceed with the changes");
             const credential = EmailAuthProvider.credential(user.email, password);
             reauthenticateWithCredential(user, credential);
             //firebase updates
@@ -70,39 +69,36 @@ function Profile() {
             if (email != user.email) {
                 await verifyBeforeUpdateEmail(user, email);
                 alert('verify the link sent to your new email to proceed. (check spam folder!)');
-                //await updateEmail(user, email);
             }
 
             //db updates
             await updateUser(user.uid, name);
-            console.log('updated profile');
-            //alert('successfully updated profile!');
+
         } catch (err) {
             console.error('error updating profile: ', err);
-            //alert('failed to update profile!');
+
         }
         dialogRef.current?.close();
     }
 
     const deleteProfile = async (event) => {
         event.preventDefault();
-        
-            try {
-                const credential = EmailAuthProvider.credential(user.email, password);
-                reauthenticateWithCredential(user, credential);
 
-                await deleteUserProfile(user, user.uid);
-                console.log('deleted profile');
+        try {
+            const credential = EmailAuthProvider.credential(user.email, password);
+            reauthenticateWithCredential(user, credential);
 
-                await logout();
-                navigate('/');
-            } catch (err) {
-                console.error('error deleting profile: ', err);
-            }
+            await deleteUserProfile(user, user.uid);
 
-            dialogDeletion.current?.close();
-            dialogConfirmation.current?.close();
-        
+            await logout();
+            navigate('/');
+        } catch (err) {
+            console.error('error deleting profile: ', err);
+        }
+
+        dialogDeletion.current?.close();
+        dialogConfirmation.current?.close();
+
     }
 
     return (
@@ -139,33 +135,33 @@ function Profile() {
             <dialog className="text-black bg-white outline-none border-2 border-solid border-transparent rounded-panel text-center p-[30px] w-[440px]" ref={dialogDeletion}>
                 <p>Please enter your password to proceed with deletion.</p>
                 <form onSubmit={deleteProfile}>
-                <TextInput type='password' placeholder='password' value={password} onChange={changePassword} />
-                {/* ButtonBlock */}
-                <div className="mt-[8px] flex justify-center gap-[15px]">
-                    <Button className="mt-[10px] transition-[background,color] duration-200 ease-[ease] hover:border-danger-border hover:text-white hover:bg-error focus:border-error" type='submit'>
-                        Delete account
-                    </Button>
-                    <Button className="mt-[10px]" onClick={() => {
-                        dialogDeletion.current?.close();
-                        dialogConfirmation.current?.close();
-                    }}>
-                        Cancel
-                    </Button>
-                </div>
+                    <TextInput type='password' placeholder='password' value={password} onChange={changePassword} />
+                    {/* ButtonBlock */}
+                    <div className="mt-[8px] flex justify-center gap-[15px]">
+                        <Button className="mt-[10px] transition-[background,color] duration-200 ease-[ease] hover:border-danger-border hover:text-white hover:bg-error focus:border-error" type='submit'>
+                            Delete account
+                        </Button>
+                        <Button className="mt-[10px]" onClick={() => {
+                            dialogDeletion.current?.close();
+                            dialogConfirmation.current?.close();
+                        }}>
+                            Cancel
+                        </Button>
+                    </div>
                 </form>
             </dialog>
 
             <form className="flex flex-col justify-center items-center min-h-screen w-screen">
                 {/* ProfileText */}
                 <div className="flex w-[600px] h-[60px]  mt-[20px] mx-auto mb-[40px] justify-center items-center text-center text-black bg-panel shadow-surface p-[10px] font-[420] rounded-panel">
-                    <p style={{ color: "black" }}>Meow! This is your profile! Change your name and email here if you wish.</p>
+                    <p>Meow! This is your profile! Change your name and email here if you wish.</p>
                 </div>
 
                 <div>
-                    <p style={{ color: "black" }}>Your name: </p>
+                    <p className="text-black">Your name: </p>
                     <TextInput value={name} placeholder={"Your name"} onChange={changeName} />
 
-                    <p style={{ color: "black" }}>Your email: </p>
+                    <p className="text-black">Your email: </p>
                     <TextInput value={email} placeholder={"Your email"} onChange={changeEmail} />
 
                 </div>

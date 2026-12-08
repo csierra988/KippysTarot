@@ -68,7 +68,6 @@ export const deleteUserProfile = async( user, firebase_uid ) => {
 
         //delete from db
         const response = await axios.delete(`${API_BASE_URL}/users/${firebase_uid}`);
-        console.log('user profile deleted!');
         return response.data;
     } catch (err) {
         console.error('error with deleting user: ', err);
@@ -100,7 +99,6 @@ export const saveReading = async ( firebase_uid, title, card1, card2, card3, rev
 export const getReadings = async ( firebase_uid ) => {
     try {
         const response = await axios.get(`${API_BASE_URL}/readings/${firebase_uid}`);
-        console.log('retrieved readings from user');
         return response.data;
 
     } catch (err) {
@@ -115,7 +113,6 @@ export const getReading = async ( firebase_uid, readingId ) => {
         const response = await axios.get(`${API_BASE_URL}/readings/reading/${readingId}`, {
             params: {firebase_uid}
         });
-        console.log('retrieved reading by id');
         return response.data;
     } catch (err) {
         console.error('error with retrieving reading', err);
@@ -128,7 +125,6 @@ export const saveEntry = async ( entry, readingId ) => {
     try {
         const response = await axios.put(`${API_BASE_URL}/readings/reading/${readingId}`, 
             {journal_entry: entry});
-        console.log('saved entry');
         return response.data;
     } catch (err) {
         console.error('error with saving entry: ', err);
@@ -140,7 +136,6 @@ export const saveEntry = async ( entry, readingId ) => {
 export const deleteReading = async ( readingId ) => {
         try {
             const response = await axios.delete(`${API_BASE_URL}/readings/${readingId}`);
-            console.log('reading deleted');
             return response.data;
         } catch(err) {
             console.error('error with deleting reading: ', err);

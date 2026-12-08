@@ -68,14 +68,12 @@ function History() {
     const deletingReading = async (readingId) => {
         //delete the reading
         try {
-            console.log(readingId);
             await deleteReading(readingId);
-            console.log('successfully deleted reading ', readingId);
 
             setReadings(readings.filter(r => r.id !== readingId));
 
         } catch (err) {
-            console.log('error with deleting reading: ', err);
+            console.error('error with deleting reading: ', err);
         }
         setReadingId(null);
         dialogRef.current?.close();
@@ -117,9 +115,6 @@ function History() {
                                     </div>
                                 </Link>
 
-                                {/* <BinIcon onClick={(e) => deletingReading(reading.id, e)}>
-                        <FaTrashCan />
-                    </BinIcon> */}
                                 <div onClick={() => {
                                     setReadingId(reading.id);
                                     dialogRef.current?.showModal();
@@ -127,7 +122,7 @@ function History() {
                                     <FaTrashCan />
                                 </div>
                             </div>
-                            
+
                         ))}
 
                     </div>
