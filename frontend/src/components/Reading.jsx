@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { threeRandomCards } from '../utils/Helpers';
 import { saveReading } from '../api';
 import TarotCard from './TarotCard';
@@ -7,23 +7,18 @@ import Button from './ui/Button';
 import TextInput from './ui/TextInput';
 
 function Reading() {
-    const { user, isLoading } = useAuth();
+    const { user } = useAuth();
 
-    const [cards, setCards] = useState([]);
+    const [cards, setCards] = useState(() => threeRandomCards());
     const [cardValue, setCardValue] = useState(0);
     const [title, setTitle] = useState('');
     const dialogRef = useRef(null);
 
     const drawThreeCards = useCallback(() => {
-        const threeCards = threeRandomCards();
-        setCards(threeCards);
+        setCards(threeRandomCards());
         //changing card value so that the cards get updated and rerender starting on back image
         setCardValue(prev => prev + 1);
     }, []);
-
-    useEffect(() => {
-        drawThreeCards();
-    }, [drawThreeCards]);
 
     //saves a reading with title if a user is logged in
     const savingReading = async (event) => {

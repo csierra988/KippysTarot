@@ -14,7 +14,7 @@ function Header() {
     };
 
     //if the user is logged in, use their information
-    const { user, isLoading } = useAuth();
+    const { user } = useAuth();
 
     const loggingOut = () => {
         logout();
