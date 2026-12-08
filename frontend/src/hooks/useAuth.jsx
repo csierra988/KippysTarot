@@ -10,12 +10,12 @@ export function useAuthWithUid() {
     useEffect( () => {
         const unsub = onAuthStateChanged(auth, (currentUser) => {
             setUser(currentUser);
-            setUid(currentUser.uid)
+            setUid(currentUser?.uid ?? null);
             setIsLoading(false);
         })
 
         return () => unsub();
-    }, []);
+    }, [auth]);
 
     return {user, uid, isLoading};
 }
@@ -32,7 +32,7 @@ export function useAuth() {
         })
 
         return () => unsub();
-    }, []);
+    }, [auth]);
 
     return {user, isLoading};
 }

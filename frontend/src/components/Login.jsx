@@ -28,7 +28,6 @@ function Login() {
         event.preventDefault();
         try {
             await login(email, password);
-            console.log('user successfully logged in');
             navigate('/');
         } catch (err) {
             console.error('login error: ', err);
@@ -42,7 +41,7 @@ function Login() {
 
     return (
         <form onSubmit={loggingIn} className="flex flex-col justify-center items-center min-h-screen w-screen">
-            <p style={{ color: "black" }}>Login Page</p>
+            <p className="text-black">Login Page</p>
             {errorMessage && (
                 <p className="text-error">{errorMessage}</p>
             )}

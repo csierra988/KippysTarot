@@ -10,153 +10,6 @@ import cardData from '../data/tarot-deck.json';
 import { useAuth } from '../hooks/useAuth';
 import Button from './ui/Button';
 
-// const Wrapper = styled.div`
-//     display: flex;
-//     flex-direction: column;
-//     justify-content: center;
-//     align-items: center;
-//     min-height: 100vh;
-//     width: 100%;
-//     overflow-x: hidden;
-// `;
-
-// const Content = styled.div`
-//     display: flex;
-//     width: 100%;
-//     justify-content: center;
-//     align-items: flex-start;
-//     gap: 20px;
-
-//     @media (max-width: 1250px) {
-//         flex-direction: column;
-//         align-items: center;
-//     }
-// `;
-
-// const EntryBlock = styled.div`
-//     display: flex;
-//     flex-direction: column;
-//     align-items: center;
-//     flex: 1; 
-//     padding-right: 40px; 
-//     min-width: 0; 
-
-//    @media (max-width: 1250px) {
-//     width: 100%;
-//     flex: none;
-//     padding: 0 20px;
-//   }
-// `;
-
-// const JournalTextArea = styled.textarea`
-//     display: flex;
-//     width: 100%;
-//     max-width: 400px; 
-//     height: 360px;
-//     padding: 15px;
-//     font-size: 16px;
-//     outline: none;
-//     border: 2px solid transparent;
-//     border-radius: 8px;
-//     box-sizing: border-box; 
-//     margin: 20px 0;
-//     box-shadow: 0 8px 24px hsla(0, 0%, 0%, .15);
-//     font-family: "Pixelify Sans", sans-serif;
-//     background-color: white;
-//     color: black;
-
-//     &&::placeholder {
-//         font-family: "Pixelify Sans", sans-serif;
-//     }
-
-//     &:focus {
-//         border: 2px solid rgba(104, 20, 138, 0.66); 
-//         outline: none; 
-//     }
-// `;
-
-// const Cards = styled.div`
-//     flex: 1;
-//     display: flex;
-//     gap: 20px;
-//     margin: 40px;
-//     min-height: 280px;
-
-//     @media (max-width: 1250px) {
-//         order: -1;
-//     }
-// `;
-
-// const Title = styled.div`
-//     justify-content: center;
-//     text-align: center;
-//     margin: 24px;
-//     margin-top: 60px;
-//     font-weight: 500;
-//     font-size: 30px;
-//     color: black;
-
-//     align-items: center;
-//     background-color: white;
-//     background-color: rgba(255, 255, 255, 0.65);
-//     border-radius: 12px;
-//     padding: 20px;
-//     width:600px;
-
-//     text-shadow: 
-//     -1px -1px 0 #ffffffff,  
-//      1px -1px 0 #ffffffff,
-//     -1px  1px 0 #ffffffff,
-//      1px  1px 0 #ffffffff;
-
-//      @media (max-width: 1250px) {
-//         margin-top: 100px;
-//   }
-// `;
-
-// const BackButtonText = styled.span`
-//     font-size: 16px;
-//     @media (max-width: 888px) {
-//         display: none;
-//     }
-// `;
-
-// const SaveButton = styled.div`
-//     padding: 10px;
-//  `;
-
-// const Button = styled.button`
-//     font-size: 1em;
-//     outline: none;
-//     border: 2px solid transparent;
-//     width: 150px;
-//     margin-left: 20px;
-//     box-shadow: 0 8px 24px hsla(0, 0%, 0%, .15);
-//     color: black;
-//     background-color: white;
-    
-//     &:hover {
-//         border: 2px solid rgba(104, 20, 138, 0.66); 
-//         color: rgba(104, 20, 138, 0.66);
-//     }
-
-//     &:focus {
-//         border: 2px solid rgba(104, 20, 138, 0.66); 
-//         outline: none; 
-//     }
-// `;
-
-// const ButtonUnauth = styled.button`
-//     align-self: center;
-//     box-shadow: 0 8px 24px hsla(0, 0%, 0%, .15);
-
-//     &:hover {
-//         outline: none;
-//         border: none;
-//         color: rgba(104, 20, 138, 0.66);
-//     }
-// `;
-
 function Journal() {
     const { user, isLoading } = useAuth();
 
@@ -189,9 +42,9 @@ function Journal() {
                     const card2 = cardData.find(card => card.number == response.card2);
                     const card3 = cardData.find(card => card.number == response.card3);
                     setCards([
-                        {...card1, reversed: response.rev1}, 
-                        {...card2, reversed: response.rev2}, 
-                        {...card3, reversed: response.rev3},
+                        { ...card1, reversed: response.rev1 },
+                        { ...card2, reversed: response.rev2 },
+                        { ...card3, reversed: response.rev3 },
                     ]);
 
 
@@ -217,8 +70,7 @@ function Journal() {
     const savingEntry = async () => {
         //retrieving the journal entry text
         try {
-             await saveEntry(entry, readingId);
-             console.log('successfully saved text entry');
+            await saveEntry(entry, readingId);
         } catch (err) {
             console.error("error with saving entry: ", err);
         }
@@ -275,8 +127,8 @@ function Journal() {
 
                 <div className="flex flex-col items-center flex-1 pr-[40px] min-w-0 [@media(max-width:1250px)]:w-full [@media(max-width:1250px)]:flex-none [@media(max-width:1250px)]:py-0 [@media(max-width:1250px)]:px-[20px]">
                     <textarea
-                        value ={entry}
-                        onChange ={(e) => setEntry(e.target.value)}
+                        value={entry}
+                        onChange={(e) => setEntry(e.target.value)}
                         placeholder={
                             cards.length === 3
                                 ? `This is your tarot journal. Use this to write out your thoughts. For example: How does ${cards[0].name}, ${cards[1].name}, and ${cards[2].name} apply to you and your situation?`
