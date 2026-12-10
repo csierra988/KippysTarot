@@ -10,60 +10,49 @@ function History() {
 
     const { user, uid, isLoading } = useAuthWithUid();
 
-    const [readings, setReadings] = useState([]);
-    const [readingId, setReadingId] = useState(null);
+    const navigate = useNavigate();
+    if (isLoading) return <div className="min-h-screen flex items-center justify-center" role="status">Loading...</div>;
+    if (!user) return (
+        <div className="flex flex-col justify-center items-center min-h-screen w-screen">
+            <div className="flex w-[600px] h-[60px] mt-[20px] mx-auto mb-[40px] justify-center items-center text-center text-black bg-panel shadow-surface p-[10px] font-[420] rounded-panel">
+                <p>Log in to view your past saved readings.</p>
+            </div>
+            <Button onClick={() => navigate('/Login')}>Log in Here!</Button>
+        </div>
+    );
+    return <HistoryReadings key={uid} uid={uid} />;
+}
 
+function HistoryReadings({ uid }) {
+    const [readings, setReadings] = useState(null);
+    const [error, setError] = useState('');
+    const [attempt, setAttempt] = useState(0);
+    const [readingId, setReadingId] = useState(null);
     const dialogRef = useRef(null);
 
     useEffect(() => {
+        let cancelled = false;
         const fetchReadings = async () => {
-            if (user) {
-                try {
-                    const response = await getReadings(uid);
-                    setReadings(response);
-                } catch (err) {
-                    console.error('error getting readings:', err)
-                }
+            try {
+                const response = await getReadings(uid);
+                if (!Array.isArray(response)) throw new Error('Invalid readings response');
+                if (!cancelled) setReadings(response);
+            } catch (err) {
+                console.error('error getting readings:', err);
+                if (!cancelled) setError('Unable to load your readings. Please try again.');
             }
         };
-
         fetchReadings();
-    }, [user, uid]);
+        return () => { cancelled = true; };
+    }, [uid, attempt]);
 
-    const navigate = useNavigate();
-    const loginPage = async (event) => {
-        event.preventDefault();
-        navigate('/Login');
-    }
-
-    if (!readings) {
-        return (
-            <div className="flex flex-col items-center min-h-screen w-screen pt-[80px]">
-                <p>Loading...</p>
-            </div>
-        );
-    }
-
-    //user is not logged in 
-    if (!user) {
-        return (
-            <div className="flex flex-col justify-center items-center min-h-screen w-screen">
-                <div className="flex w-[600px] h-[60px] mt-[20px] mx-auto mb-[40px] justify-center items-center text-center text-black bg-panel shadow-surface p-[10px] font-[420] rounded-panel">
-                    <p>Log in to view your past saved readings.</p>
-                </div>
-
-                <Button onClick={loginPage} className="text-[1em] ml-[20px]">
-                    Log in Here!
-                </Button>
-            </div>
-        );
-    }
-
-    if (isLoading) {
-        return (<div className="flex flex-col items-center min-h-screen w-screen pt-[80px]">
-            <p>Loading...</p>
-        </div>);
-    }
+    if (error) return (
+        <div className="min-h-screen flex flex-col items-center justify-center">
+            <p role="alert" className="text-error">{error}</p>
+            <Button onClick={() => { setError(''); setReadings(null); setAttempt(value => value + 1); }}>Try again</Button>
+        </div>
+    );
+    if (readings === null) return <div className="min-h-screen flex items-center justify-center" role="status">Loading readings...</div>;
 
     const deletingReading = async (readingId) => {
         //delete the reading
@@ -100,7 +89,7 @@ function History() {
                     </dialog>
 
                     <div className="flex w-[600px] h-[60px] mt-[20px] mx-auto mb-[40px] justify-center items-center text-center text-black bg-panel shadow-surface p-[10px] font-[420] rounded-panel">
-                        Click to view on any of your past saved readings.
+                        {readings.length === 0 ? 'You have no saved readings yet.' : 'Click to view any of your past saved readings.'}
                     </div>
 
                     <div className="w-[80%] max-w-[800px] max-h-[60vh] overflow-y-scroll my-0 mx-auto py-[50px] px-[60px] [&::-webkit-scrollbar]:block [&::-webkit-scrollbar]:w-[8px] [&::-webkit-scrollbar]:h-[50px] [&::-webkit-scrollbar-thumb]:bg-scrollbar [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-track]:bg-white/20">

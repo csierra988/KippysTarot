@@ -9,6 +9,9 @@ export default function ProfileForm({ user }) {
     const [name, setName] = useState(user.displayName ?? '');
     const [email, setEmail] = useState(user.email ?? '');
     const [password, setPassword] = useState('');
+    const [saveError, setSaveError] = useState('');
+    const [deleteError, setDeleteError] = useState('');
+    const [isPending, setIsPending] = useState(false);
     const dialogRef = useRef(null);
     const dialogConfirmation = useRef(null);
     const dialogDeletion = useRef(null);
@@ -28,9 +31,12 @@ export default function ProfileForm({ user }) {
 
     const saveChanges = async (event) => {
         event.preventDefault();
+        if (isPending) return;
+        setIsPending(true);
+        setSaveError('');
         try {
             const credential = EmailAuthProvider.credential(user.email, password);
-            reauthenticateWithCredential(user, credential);
+            await reauthenticateWithCredential(user, credential);
             //firebase updates
             await updateProfile(user, { displayName: name });
             if (email != user.email) {
@@ -40,31 +46,38 @@ export default function ProfileForm({ user }) {
 
             //db updates
             await updateUser(user.uid, name);
+            setPassword('');
+            dialogRef.current?.close();
 
         } catch (err) {
             console.error('error updating profile: ', err);
-
+            setSaveError('Unable to save all changes. Check your password and try again.');
+        } finally {
+            setIsPending(false);
         }
-        dialogRef.current?.close();
     }
 
     const deleteProfile = async (event) => {
         event.preventDefault();
-
+        if (isPending) return;
+        setIsPending(true);
+        setDeleteError('');
         try {
             const credential = EmailAuthProvider.credential(user.email, password);
-            reauthenticateWithCredential(user, credential);
+            await reauthenticateWithCredential(user, credential);
 
             await deleteUserProfile(user, user.uid);
 
             await logout();
+            dialogDeletion.current?.close();
+            dialogConfirmation.current?.close();
             navigate('/');
         } catch (err) {
             console.error('error deleting profile: ', err);
+            setDeleteError('Unable to complete account deletion. Check your password and try again.');
+        } finally {
+            setIsPending(false);
         }
-
-        dialogDeletion.current?.close();
-        dialogConfirmation.current?.close();
 
     }
 
@@ -72,11 +85,12 @@ export default function ProfileForm({ user }) {
         <>
             <dialog className="text-black bg-white outline-none border-2 border-solid border-transparent rounded-panel text-center p-[30px] w-[440px]" ref={dialogRef}>
                 <p>Please enter in your password to proceed with the changes.</p>
+                {saveError && <p role="alert" className="text-error">{saveError}</p>}
                 <form onSubmit={saveChanges}>
                     <TextInput type='password' placeholder='password' value={password} onChange={changePassword} />
                     {/* ButtonBlock */}
                     <div className="mt-[8px] flex justify-center gap-[15px]">
-                        <Button className="mt-[10px]" type="submit">
+                        <Button className="mt-[10px]" type="submit" disabled={isPending}>
                             Save
                         </Button>
                         <Button className="mt-[10px]" onClick={() => dialogRef.current?.close()}>
@@ -101,11 +115,12 @@ export default function ProfileForm({ user }) {
 
             <dialog className="text-black bg-white outline-none border-2 border-solid border-transparent rounded-panel text-center p-[30px] w-[440px]" ref={dialogDeletion}>
                 <p>Please enter your password to proceed with deletion.</p>
+                {deleteError && <p role="alert" className="text-error">{deleteError}</p>}
                 <form onSubmit={deleteProfile}>
                     <TextInput type='password' placeholder='password' value={password} onChange={changePassword} />
                     {/* ButtonBlock */}
                     <div className="mt-[8px] flex justify-center gap-[15px]">
-                        <Button className="mt-[10px] transition-[background,color] duration-200 ease-[ease] hover:border-danger-border hover:text-white hover:bg-error focus:border-error" type='submit'>
+                        <Button className="mt-[10px] transition-[background,color] duration-200 ease-[ease] hover:border-danger-border hover:text-white hover:bg-error focus:border-error" type='submit' disabled={isPending}>
                             Delete account
                         </Button>
                         <Button className="mt-[10px]" onClick={() => {
@@ -135,11 +150,13 @@ export default function ProfileForm({ user }) {
 
                 <Button className="mt-[10px]" onClick={(event) => {
                     event.preventDefault();
+                    setSaveError('');
                     dialogRef.current?.showModal();
                 }}>Save changes</Button>
                 {/* DeleteButton */}
                 <Button className="mt-[10px] transition-[background,color] duration-200 ease-[ease] hover:border-danger-border hover:text-white hover:bg-error focus:border-error" onClick={(event) => {
                     event.preventDefault();
+                    setDeleteError('');
                     dialogConfirmation.current?.showModal();
                 }}>Delete account</Button>
 

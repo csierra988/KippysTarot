@@ -12,6 +12,8 @@ function Reading() {
     const [cards, setCards] = useState(() => threeRandomCards());
     const [cardValue, setCardValue] = useState(0);
     const [title, setTitle] = useState('');
+    const [saveError, setSaveError] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
     const dialogRef = useRef(null);
 
     const drawThreeCards = useCallback(() => {
@@ -24,17 +26,23 @@ function Reading() {
     const savingReading = async (event) => {
         event.preventDefault();
 
-        if (title) {
-            try {
-                //save the reading to the database with uid, title, and card ids
-                await saveReading(user.uid, title, cards[0].number, cards[1].number, cards[2].number, cards[0].reversed, cards[1].reversed, cards[2].reversed);
-            } catch (err) {
-                console.error('error with saving reading: ', err);
-            }
+        if (isSaving) return;
+        setSaveError('');
+        if (!user || !title.trim()) {
+            setSaveError(user ? 'Enter a title for this reading.' : 'Please log in to save a reading.');
+            return;
         }
-
-        setTitle(""); //resetting the title
-        dialogRef.current?.close();
+        setIsSaving(true);
+        try {
+            await saveReading(user.uid, title.trim(), cards[0].number, cards[1].number, cards[2].number, cards[0].reversed, cards[1].reversed, cards[2].reversed);
+            setTitle('');
+            dialogRef.current?.close();
+        } catch (err) {
+            console.error('error with saving reading: ', err);
+            setSaveError('Unable to save your reading. Your title is preserved; please try again.');
+        } finally {
+            setIsSaving(false);
+        }
     }
 
     const changeTitle = (event) => {
@@ -48,10 +56,11 @@ function Reading() {
                 {user ? (
                     <div>
                         Enter the title for your reading.
+                        {saveError && <p role="alert" className="text-error">{saveError}</p>}
                         <form onSubmit={savingReading}>
                             <TextInput type="text" placeholder="title" value={title} onChange={changeTitle} variant="accent" />
-                            <Button type="submit" className="text-[1em] h-[55px] w-[200px] ml-[20px]">
-                                Save
+                            <Button disabled={isSaving} type="submit" className="text-[1em] h-[55px] w-[200px] ml-[20px]">
+                                {isSaving ? 'Saving...' : 'Save'}
                             </Button>
                         </form>
                     </div>
@@ -90,7 +99,7 @@ function Reading() {
                             <div className="p-[10px]">
                                 <div>
                                     <Button onClick={drawThreeCards} className="text-[1em] h-[55px] w-[200px] ml-[20px]">Draw Again</Button>
-                                    <Button onClick={() => dialogRef.current?.showModal()} className="text-[1em] h-[55px] w-[200px] ml-[20px]">Save Reading</Button>
+                                    <Button onClick={() => { setSaveError(''); dialogRef.current?.showModal(); }} className="text-[1em] h-[55px] w-[200px] ml-[20px]">Save Reading</Button>
                                 </div>
                             </div>
                         </div>
