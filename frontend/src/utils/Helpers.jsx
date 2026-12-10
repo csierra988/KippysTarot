@@ -1,12 +1,13 @@
 //helper functions
 import cardData from '../data/tarot-deck.json'
 
-//returns an array of three random cards
-export function threeRandomCards() {
-    //use when testing specific cards
+ //use when testing specific cards inside of threeRandomCards
     // const typeCards = cardData.filter(
     //     card => card.suit == 'wands'
-    // );
+ // );
+
+//returns an array of three random cards
+export function threeRandomCards() {
     const threeCards = [...cardData].sort(() => Math.random() - 0.5).splice(0,3)
     return threeCards.map(card => ({
         ...card,
