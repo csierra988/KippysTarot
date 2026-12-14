@@ -3,6 +3,7 @@ export const readingTypes = {
     general: {
         name: "General",
         description: "Advice on your current situation and next steps",
+        intentionEx: "What deserves my attention right now?",
         positions: [
             {
                 label: "Situation",
@@ -21,6 +22,7 @@ export const readingTypes = {
     ppf: {
         name: "Past, Present, Future",
         description: "How past influences connect to the present and a path forward",
+        intentionEx: "What patterns are shaping my next chapter?",
         positions: [
             {
                 label: "Past",
@@ -39,6 +41,7 @@ export const readingTypes = {
     spiritual: {
         name: "Mind, Body, Spirit",
         description: "Reflect on the mind, body, and spirit to reconnect with yourself",
+        intentionEx: "How can I feel more balanced?",
         positions: [
             {
                 label: "Mind",
@@ -57,6 +60,7 @@ export const readingTypes = {
     relationship: {
         name: "Relationship",
         description: "How you each show up and the dynamic between you",
+        intentionEx: "How can I show up more thoughtfully in this relationship?",
         positions: [
             {
                 label: "Your Role",
