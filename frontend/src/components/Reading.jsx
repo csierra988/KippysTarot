@@ -5,6 +5,8 @@ import TarotCard from './TarotCard';
 import { useAuth } from '../hooks/useAuth';
 import Button from './ui/Button';
 import TextInput from './ui/TextInput';
+import { useLocation } from 'react-router-dom';
+import { readingTypes } from '../../../shared/readings';
 
 function Reading() {
     const { user } = useAuth();
@@ -15,6 +17,15 @@ function Reading() {
     const [saveError, setSaveError] = useState('');
     const [isSaving, setIsSaving] = useState(false);
     const dialogRef = useRef(null);
+    const location = useLocation();
+
+    const requestedType = location.state?.readingType;
+    
+    //validate the reading type w fallback to general
+    const readingType = typeof requestedType === 'string' && Object.hasOwn(readingTypes, requestedType) ? requestedType : 'general';
+    const selectedReading = readingTypes[readingType];
+
+    const intention = typeof location.state?.intention === 'string' ? location.state.intention.trim() : '';
 
     const drawThreeCards = useCallback(() => {
         setCards(threeRandomCards());
@@ -85,7 +96,15 @@ function Reading() {
                     {/* CardContainer */}
                     <div className="flex flex-2 flex-col items-center justify-center gap-[50px] p-[10px]">
                         {/* Text */}
-                        <div className="text-center items-center bg-panel rounded-panel w-[550px] h-[60px] p-[10px] text-black font-[420]">
+                        <div className="box-border w-full max-w-[550px] rounded-panel bg-panel p-[20px] text-center text-black font-[420] [overflow-wrap:anywhere]">
+                            <h1 className="m-0 text-[24px] font-medium">
+                                {selectedReading.name} Reading
+                            </h1>
+                            {intention && (
+                                <p className="mt-[12px]">
+                                    Your intention: {intention}
+                                </p>
+                            )}
                             <p>my third eye has opened to reveal your reading...meow</p>
                         </div>
                         {/* Row */}
