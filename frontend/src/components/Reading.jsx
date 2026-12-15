@@ -5,7 +5,7 @@ import TarotCard from './TarotCard';
 import { useAuth } from '../hooks/useAuth';
 import Button from './ui/Button';
 import TextInput from './ui/TextInput';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { readingTypes } from '../../../shared/readings';
 
 function Reading() {
@@ -18,9 +18,10 @@ function Reading() {
     const [isSaving, setIsSaving] = useState(false);
     const dialogRef = useRef(null);
     const location = useLocation();
+    const navigate = useNavigate();
 
     const requestedType = location.state?.readingType;
-    
+
     //validate the reading type w fallback to general
     const readingType = typeof requestedType === 'string' && Object.hasOwn(readingTypes, requestedType) ? requestedType : 'general';
     const selectedReading = readingTypes[readingType];
@@ -32,6 +33,11 @@ function Reading() {
         //changing card value so that the cards get updated and rerender starting on back image
         setCardValue(prev => prev + 1);
     }, []);
+
+    //easy way to go back home to choose a new reading
+    const startNewReading = () => {
+        navigate('/');
+    };
 
     //saves a reading with title if a user is logged in
     const savingReading = async (event) => {
@@ -84,49 +90,68 @@ function Reading() {
                 }
             </dialog>
 
-            {/* ReadingBlock */}
-            <div className="flex flex-col items-center gap-[45px] p-[40px]">
-                {/* Content */}
-                <div className="flex w-full gap-[20px] mt-[60px] [@media(max-width:888px)]:flex-col [@media(max-width:888px)]:items-center">
-                    {/* KippyBlock */}
-                    <div className="flex flex-1 justify-center bg-black h-[550px] max-h-[550px] [@media(max-width:888px)]:order-[-1] [@media(max-width:888px)]:w-[550px] [@media(max-width:888px)]:h-[200px] [@media(max-width:888px)]:pt-[40px] [@media(max-width:888px)]:pb-[40px]">
-                        <p>meow its me kippy</p>
-                    </div>
-
-                    {/* CardContainer */}
-                    <div className="flex flex-2 flex-col items-center justify-center gap-[50px] p-[10px]">
-                        {/* Text */}
-                        <div className="box-border w-full max-w-[550px] rounded-panel bg-panel p-[20px] text-center text-black font-[420] [overflow-wrap:anywhere]">
-                            <h1 className="m-0 text-[24px] font-medium">
-                                {selectedReading.name} Reading
-                            </h1>
-                            {intention && (
-                                <p className="mt-[12px]">
-                                    Your intention: {intention}
-                                </p>
-                            )}
-                            <p>my third eye has opened to reveal your reading...meow</p>
-                        </div>
-                        {/* Row */}
-                        <div className="flex gap-[32px] justify-center flex-wrap">
-                            {cards.map((card) =>
-                                <TarotCard key={`${cardValue} - ${card.number}`} cardData={card} />
-                            )}
-                        </div>
-                        {/* ButtonBlock */}
-                        <div className="flex relative justify-center my-[20px] mx-auto">
-                            <div className="p-[10px]">
-                                <div>
-                                    <Button onClick={drawThreeCards} className="text-[1em] h-[55px] w-[200px] ml-[20px]">Draw Again</Button>
-                                    <Button onClick={() => { setSaveError(''); dialogRef.current?.showModal(); }} className="text-[1em] h-[55px] w-[200px] ml-[20px]">Save Reading</Button>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
+            <main className="box-border mx-auto flex w-full max-w-[1320px] flex-col items-center gap-[30px] px-[20px] pt-[90px] pb-[40px] text-black sm:px-[40px] min-[1100px]:flex-row min-[1100px]:gap-[40px]">
+                {/* Kippy artwork placeholder */}
+                <div className="flex h-[200px] w-full max-w-[600px] justify-center bg-black text-white min-[1100px]:h-[550px] min-[1100px]:flex-1">
+                    <p>meow its me kippy</p>
                 </div>
-            </div>
+
+                <div className="flex w-full max-w-[820px] flex-col items-center gap-[30px] min-[1100px]:w-[72%]">
+                    <div className="box-border w-full max-w-[600px] rounded-panel bg-panel p-[20px] text-center [overflow-wrap:anywhere]">
+                        <h1 className="m-0 text-[30px] font-medium">
+                            {selectedReading.name} Reading
+                        </h1>
+                        {intention && (
+                            <p className="mb-0 mt-[12px] leading-relaxed">
+                                <span className="font-medium">Your intention:</span> {intention}
+                            </p>
+                        )}
+                        <p className="mb-0 mt-[12px] leading-relaxed">
+                            my third eye has opened to reveal your reading...meow
+                        </p>
+                    </div>
+
+                    {/* Share label heights across the spread so all three cards line up. */}
+                    <div className="grid w-full max-w-[260px] grid-cols-1 gap-x-[20px] gap-y-[54px] md:max-w-full md:grid-cols-3">
+                        {cards.map((card, index) => {
+                            const position = selectedReading.positions[index];
+
+                            return (
+                                <section
+                                    key={`${cardValue}-${card.number}`}
+                                    className="row-span-2 grid min-w-0 grid-cols-1 grid-rows-subgrid justify-items-center"
+                                >
+                                    <div className="box-border w-full rounded-panel bg-panel p-[16px] text-center shadow-surface">
+                                        <h2 className="m-0 text-[20px] font-medium">{position.label}</h2>
+                                        <p className="mb-0 mt-[8px] text-[16px] leading-snug">
+                                            {position.explanation}
+                                        </p>
+                                    </div>
+                                    <TarotCard cardData={card} />
+                                </section>
+                            );
+                        })}
+                    </div>
+
+                    <div className="flex w-full flex-wrap justify-center gap-[20px]">
+                        <Button onClick={drawThreeCards} className="min-h-[55px] w-[200px] max-w-full">
+                            Draw Again
+                        </Button>
+                        <Button
+                            onClick={() => {
+                                setSaveError('');
+                                dialogRef.current?.showModal();
+                            }}
+                            className="min-h-[55px] w-[200px] max-w-full"
+                        >
+                            Save Reading
+                        </Button>
+                        <Button onClick={startNewReading} className="min-h-[55px] w-[200px] max-w-full">
+                            New Reading
+                        </Button>
+                    </div>
+                </div>
+            </main>
         </>
     );
 }
